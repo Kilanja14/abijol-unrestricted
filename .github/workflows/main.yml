@@ -1,0 +1,52 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web bundle and sync iOS
+        run: |
+          node ./scripts/patch-unkernel-page.mjs
+          NODE_ENV=production node ./node_modules/@rspack/cli/bin/rspack.js build -c rspack.config.ts
+          node ./scripts/check-unkernel-assets.mjs
+          if [ ! -d "ios/App" ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: Build Xcode archive
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -r "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" Payload/
+          zip -r AbijolUnrestricted.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AbijolUnrestricted-iOS
+          path: AbijolUnrestricted.ipa
