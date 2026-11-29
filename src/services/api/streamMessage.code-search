@@ -1,0 +1,60 @@
+# Query: streamMessage
+# ContextLines: 1
+
+13 results - 7 files
+
+chat-demo-unrestricted-main\src\services\api\client.ts:
+  214   */
+  215: export async function* streamMessage(
+  216    apiKey: string,
+
+chat-demo-unrestricted-main\src\services\chat\compression.ts:
+    1: import { streamMessage } from '../api/client.js'
+    2  import type { Locale } from '../settings.js'
+
+  122    let text = ''
+  123:   for await (const event of streamMessage(apiKey, body, signal)) {
+  124      if (event.type === 'content_block_start' && event.content_block.type === 'text') {
+
+chat-demo-unrestricted-main\src\services\chat\savedMemory.ts:
+    5  import { lastLocalModelSelection } from '../local/store.js'
+    6: import { streamMessage } from '../api/client.js'
+    7  import { useSettings } from '../settings.js'
+
+  292      } else {
+  293:       const events = streamMessage(
+  294          apiKey,
+
+chat-demo-unrestricted-main\src\services\chat\store.ts:
+     4  import { translate } from '../../i18n/index.js'
+     5: import { ApiError, streamMessage } from '../api/client.js'
+     6  import { supportsServerTitle, supportsServerTools } from '../api/models.js'
+
+  1929              })
+  1930:           : streamMessage(
+  1931                apiKey ?? '',
+
+chat-demo-unrestricted-main\src\services\lab\race.ts:
+    7   */
+    8: import { streamMessage } from '../api/client.js'
+    9  import type { CreateMessageRequest } from '../api/types.js'
+
+  174        let text = ''
+  175:       for await (const event of streamMessage(options.apiKey, body, handlers.signal)) {
+  176          // 文本块的起始事件可能已经带内容，直接累加可兼容多文本块
+
+chat-demo-unrestricted-main\src\services\lab\variantRace.ts:
+    1: import { streamMessage } from '../api/client.js'
+    2  import type { MessageUsage } from '../api/types.js'
+
+  185        let output = ''
+  186:       for await (const event of streamMessage(options.apiKey, body, handlers.signal)) {
+  187          if (event.type === 'content_block_start' && event.content_block.type === 'text') {
+
+chat-demo-unrestricted-main\src\services\local\augment.ts:
+    1: import { streamMessage } from '../api/client.js'
+    2  import { loadFile } from '../chat/db.js'
+
+  138    let output = ''
+  139:   const events = streamMessage(
+  140      apiKey,
